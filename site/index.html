@@ -37,6 +37,47 @@
     if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
   } catch (e) { /* private mode blocks storage; the system preference still works */ }
 </script>
+<!-- Structured data, so a search engine reads the page as a thing rather than as
+     prose about a thing. Every value is checkable against the manifest, the
+     LICENSE and the two store listings. No rating, no review count and no
+     install figure: none of those are published anywhere, and inventing them
+     is the one thing structured data makes trivially easy and permanently
+     damaging. A test holds softwareVersion to manifest.json. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Auto Auth Filler",
+  "url": "https://autoauthfiller.com/",
+  "description": "A browser extension that detects the verification code in your latest Gmail message and fills it into the one-time-code field on any website.",
+  "applicationCategory": "BrowserApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "softwareRequirements": "Firefox 140 or newer, or Chrome 102 or newer and the Chromium browsers built on it",
+  "softwareVersion": "3.12.0",
+  "image": "https://autoauthfiller.com/og-image.png",
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "author": {
+    "@type": "Person",
+    "name": "AlekPnv",
+    "url": "https://github.com/AlekPnv"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  },
+  "installUrl": [
+    "https://addons.mozilla.org/firefox/addon/auto-auth-filler/",
+    "https://chromewebstore.google.com/detail/lblhpbalgfpoaeofgpdielbanocedjia"
+  ],
+  "sameAs": [
+    "https://github.com/AlekPnv/auto-auth-filler",
+    "https://addons.mozilla.org/firefox/addon/auto-auth-filler/",
+    "https://chromewebstore.google.com/detail/lblhpbalgfpoaeofgpdielbanocedjia"
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

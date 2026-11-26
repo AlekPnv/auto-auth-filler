@@ -250,3 +250,49 @@ test("a class that caps the page width also centres what it caps", () => {
     );
   }
 });
+
+test("every sitemap entry carries a lastmod that is real", () => {
+  // Google ignores priority and changefreq, and it stops trusting lastmod
+  // across the whole file the moment the dates look invented. A date in the
+  // future is the specific way that happens by accident, from a copied line or
+  // a typed year.
+  const xml = fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8");
+  const entries = [...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
+
+  assert.strictEqual(entries.length, PAGES.length,
+    "not every <loc> is followed by a <lastmod>");
+
+  const today = new Date().toISOString().slice(0, 10);
+  for (const [, url, date] of entries) {
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/, `${url} has a lastmod that is not YYYY-MM-DD: ${date}`);
+    assert.ok(date <= today, `${url} is dated in the future: ${date}`);
+  }
+});
+
+test("the homepage's structured data parses and matches the manifest", () => {
+  // Structured data is the easiest place in the project to publish something
+  // false, because nothing renders it and no one reads it. Two things can drift
+  // without being noticed: the JSON can stop being JSON after a hand edit, and
+  // the version can fall behind a release.
+  const html = read("index.html");
+  const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(block, "the homepage has no JSON-LD block");
+
+  let data;
+  assert.doesNotThrow(() => { data = JSON.parse(block[1]); }, "the JSON-LD is not valid JSON");
+
+  assert.strictEqual(data["@type"], "SoftwareApplication");
+  assert.strictEqual(data.url, "https://autoauthfiller.com/");
+
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8"),
+  );
+  assert.strictEqual(data.softwareVersion, manifest.version,
+    "the version in the homepage's structured data is behind manifest.json");
+
+  // An invented rating is the one error here that would be worth a penalty.
+  for (const forbidden of ["aggregateRating", "review", "ratingValue", "reviewCount"]) {
+    assert.ok(!(forbidden in data),
+      `the structured data claims ${forbidden}, which this project has nowhere to source`);
+  }
+});
