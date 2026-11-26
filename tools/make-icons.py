@@ -21,6 +21,7 @@ PLATE = (28, 26, 33)         # --surface dark, the ground the mark is designed a
 DIM = 0.55                   # the cells not yet filled; below about 0.4 they vanish on dark
 
 OUT = Path(__file__).resolve().parent.parent / "icons"
+CONSENT = Path(__file__).resolve().parent.parent / "store-assets"
 
 
 def mark(size, plate=False, caret=True, supersample=8):
@@ -87,3 +88,13 @@ if __name__ == "__main__":
     mark(128, plate=True).save(OUT / "icon128.png")
     for n in (16, 32, 48, 128):
         print(f"  wrote icons/icon{n}.png")
+
+    # The OAuth consent screen wants a square 120, and Google's branding review
+    # compares that logo against the website. The site dropped the padlock in
+    # 3.11.0, so leaving a padlock on the consent screen is now a disagreement
+    # between the two things that review looks at. Nothing loads this at
+    # runtime and no store asks for it, so it sits with the store assets rather
+    # than in icons/.
+    CONSENT.mkdir(exist_ok=True)
+    mark(120, plate=True).save(CONSENT / "oauth-consent-logo-120.png")
+    print("  wrote store-assets/oauth-consent-logo-120.png")
